@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Lab Chemical Dilution & Molarity Calculator ($C_1V_1 = C_2V_2$)</title>
+    <meta name="description" content="Instant online laboratory chemical dilution calculator using C1V1 = C2V2 formula for students, researchers, and chemistry labs.">
+    <style>
+        :root {
+            --primary: #0f766e;
+            --primary-hover: #115e59;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #cbd5e1;
+        }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.6; }
+        .container { max-width: 680px; margin: 0 auto; }
+        .ad-slot { background: #e2e8f0; border: 1px dashed #94a3b8; text-align: center; padding: 14px; margin-bottom: 20px; border-radius: 8px; font-size: 13px; color: #475569; }
+        .card { background: var(--card); padding: 28px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.08); border: 1px solid #e2e8f0; }
+        h1 { font-size: 22px; margin-top: 0; color: var(--primary); }
+        .subtitle { font-size: 14px; color: #64748b; margin-bottom: 24px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+        .input-group { display: flex; gap: 8px; }
+        input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; }
+        select { width: 95px; background: #f1f5f9; }
+        button { width: 100%; background: var(--primary); color: #fff; border: none; padding: 13px; font-size: 16px; font-weight: 600; border-radius: 8px; cursor: pointer; margin-top: 20px; transition: 0.2s; }
+        button:hover { background: var(--primary-hover); }
+        .result-box { display: none; margin-top: 22px; padding: 18px; background: #f0fdfa; border-left: 4px solid var(--primary); border-radius: 8px; }
+        .result-value { font-size: 20px; font-weight: 700; color: var(--primary); }
+        .steps { font-size: 14px; margin-top: 10px; color: #334155; }
+        .seo-content { margin-top: 30px; font-size: 14px; color: #475569; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Top Ad / Affiliate Banner Slot -->
+        <div class="ad-slot">
+            [AdSense / Lab Equipment Affiliate Banner Space - 728x90]
+        </div>
+
+        <div class="card">
+            <h1>Chemical Dilution Calculator ($C_1V_1 = C_2V_2$)</h1>
+            <p class="subtitle">Calculate exact stock solution volume needed to prepare any target concentration.</p>
+
+            <div class="grid">
+                <div>
+                    <label>Stock Concentration ($C_1$)</label>
+                    <div class="input-group">
+                        <input type="number" id="c1" placeholder="e.g. 10" step="any">
+                        <select id="c1_unit">
+                            <option value="1">M</option>
+                            <option value="0.001">mM</option>
+                            <option value="0.000001">µM</option>
+                            <option value="1">%</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label>Desired Concentration ($C_2$)</label>
+                    <div class="input-group">
+                        <input type="number" id="c2" placeholder="e.g. 0.5" step="any">
+                        <select id="c2_unit">
+                            <option value="1">M</option>
+                            <option value="0.001">mM</option>
+                            <option value="0.000001">µM</option>
+                            <option value="1">%</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label>Final Target Volume ($V_2$)</label>
+                    <div class="input-group">
+                        <input type="number" id="v2" placeholder="e.g. 250" step="any">
+                        <select id="v2_unit">
+                            <option value="1">mL</option>
+                            <option value="1000">L</option>
+                            <option value="0.001">µL</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="calculateDilution()">Calculate Stock Volume ($V_1$)</button>
+
+            <div class="result-box" id="resultBox">
+                <div class="result-value" id="resultText"></div>
+                <div class="steps" id="prepSteps"></div>
+            </div>
+        </div>
+
+        <!-- Bottom Ad Slot -->
+        <div class="ad-slot" style="margin-top: 20px;">
+            [AdSense / Amazon Lab Glassware & Safety Gear Affiliate Link]
+        </div>
+
+        <div class="seo-content">
+            <h3>How to Use the Dilution Formula ($C_1V_1 = C_2V_2$)</h3>
+            <p>To dilute a concentrated stock solution ($C_1$) to a desired concentration ($C_2$) and final volume ($V_2$), measure the calculated stock volume ($V_1$) and add solvent (usually distilled water) until the total volume reaches $V_2$.</p>
+        </div>
+    </div>
+
+    <script>
+        function calculateDilution() {
+            const c1 = parseFloat(document.getElementById('c1').value);
+            const c2 = parseFloat(document.getElementById('c2').value);
+            const v2 = parseFloat(document.getElementById('v2').value);
+
+            const c1Mult = parseFloat(document.getElementById('c1_unit').value);
+            const c2Mult = parseFloat(document.getElementById('c2_unit').value);
+            const v2Mult = parseFloat(document.getElementById('v2_unit').value);
+            const v2UnitLabel = document.getElementById('v2_unit').options[document.getElementById('v2_unit').selectedIndex].text;
+
+            if (isNaN(c1) || isNaN(c2) || isNaN(v2) || c1 <= 0 || c2 <= 0 || v2 <= 0) {
+                alert("Please enter valid positive numbers for C1, C2, and V2.");
+                return;
+            }
+
+            const c1Base = c1 * c1Mult;
+            const c2Base = c2 * c2Mult;
+
+            if (c2Base > c1Base) {
+                alert("Desired concentration (C2) cannot be greater than stock concentration (C1).");
+                return;
+            }
+
+            const v1 = (c2Base * v2) / c1Base;
+            const solvent = v2 - v1;
+
+            document.getElementById('resultBox').style.display = 'block';
+            document.getElementById('resultText').innerText = `Required Stock Volume (V1): ${v1.toFixed(3)} ${v2UnitLabel}`;
+            document.getElementById('prepSteps').innerHTML = `<strong>Lab Preparation Protocol:</strong> Take <b>${v1.toFixed(3)} ${v2UnitLabel}</b> of your stock solution and carefully add <b>${solvent.toFixed(3)} ${v2UnitLabel}</b> of distilled water/solvent to make a final volume of <b>${v2} ${v2UnitLabel}</b>.`;
+        }
+    </script>
+</body>
+</html>
